@@ -1,56 +1,100 @@
 import streamlit as st
 from src.inference import get_prediction
 
-# Initialise session state variable
-if 'input_features' not in st.session_state:
-    st.session_state['input_features'] = {}
+# Initialise session state
+if "input_features" not in st.session_state:
+    st.session_state["input_features"] = {}
+
 
 def app_sidebar():
-    st.sidebar.header('Applicant')
-    dep = st.sidebar.text_input("No. of Dependents")
-    ln_amt = st.sidebar.text_input("Loan Amount '000s", placeholder="in '000s")
-    ln_tm = st.sidebar.text_input("Loan Term")
-    cbl = st.sidebar.text_input("CIBIL Score (300-900)")
-    rav = st.sidebar.text_input("Residential Assets Value '000s", placeholder="in '000s")
-    def get_input_features():
-        input_features = {'dep': int(dep),
-                          'ln_amt': int(ln_amt),
-                          'ln_tm': int(ln_tm),
-                          'cbl': int(cbl),
-                          'rav': int(rav)*1000
-                         }
-        return input_features
-    sdb_col1, sdb_col2 = st.sidebar.columns(2)
-    with sdb_col1:
-        predict_button = st.sidebar.button("Assess", key="predict")
-    with sdb_col2:
-        reset_button = st.sidebar.button("Reset", key="clear")
+
+    st.sidebar.header("🌸 Iris Flower Features")
+
+    sepal_length = st.sidebar.number_input(
+        "Sepal Length (cm)",
+        min_value=4.0,
+        max_value=8.0,
+        value=5.1,
+        step=0.1
+    )
+
+    sepal_width = st.sidebar.number_input(
+        "Sepal Width (cm)",
+        min_value=2.0,
+        max_value=5.0,
+        value=3.5,
+        step=0.1
+    )
+
+    petal_length = st.sidebar.number_input(
+        "Petal Length (cm)",
+        min_value=1.0,
+        max_value=7.0,
+        value=1.4,
+        step=0.1
+    )
+
+    petal_width = st.sidebar.number_input(
+        "Petal Width (cm)",
+        min_value=0.1,
+        max_value=3.0,
+        value=0.2,
+        step=0.1
+    )
+
+    col1, col2 = st.sidebar.columns(2)
+
+    with col1:
+        predict_button = st.button("Predict")
+
+    with col2:
+        reset_button = st.button("Reset")
+
     if predict_button:
-        st.session_state['input_features'] = get_input_features()
+        st.session_state["input_features"] = {
+            "sepal_length": sepal_length,
+            "sepal_width": sepal_width,
+            "petal_length": petal_length,
+            "petal_width": petal_width
+        }
+
     if reset_button:
-        st.session_state['input_features'] = {}
-    return None
+        st.session_state["input_features"] = {}
+
 
 def app_body():
-    title = '<p style="font-family:arial, sans-serif; color:Black; font-size: 40px;"><b> Welcome to DSSI Loan Assessment</b></p>'
-    st.markdown(title, unsafe_allow_html=True)
-    default_msg = '**System assessment says:** {}'
-    if st.session_state['input_features']:
-        assessment = get_prediction(no_of_dependents=st.session_state['input_features']['dep'],
-                                    loan_amount=st.session_state['input_features']['ln_amt'],
-                                    loan_term=st.session_state['input_features']['ln_tm'],
-                                    cibil_score=st.session_state['input_features']['cbl'],
-                                    residential_assets_value=st.session_state['input_features']['rav'])
-        if assessment == 1:
-            st.success(default_msg.format('Approved'))
+
+    st.title("🌸 Iris Flower Classification")
+
+    st.write(
+        """
+        This application predicts whether an Iris flower is **Setosa** or **Other**
+        using a trained Machine Learning model.
+        """
+    )
+
+    if st.session_state["input_features"]:
+
+        prediction = get_prediction(
+            sepal_length=st.session_state["input_features"]["sepal_length"],
+            sepal_width=st.session_state["input_features"]["sepal_width"],
+            petal_length=st.session_state["input_features"]["petal_length"],
+            petal_width=st.session_state["input_features"]["petal_width"]
+        )
+
+        st.subheader("Prediction Result")
+
+        if prediction == 1:
+            st.success("🌼 Predicted Class: Setosa")
         else:
-            st.warning(default_msg.format('Rejected'))
-    return None
+            st.info("🌺 Predicted Class: Other")
+
 
 def main():
+
     app_sidebar()
     app_body()
-    return None
+
 
 if __name__ == "__main__":
     main()

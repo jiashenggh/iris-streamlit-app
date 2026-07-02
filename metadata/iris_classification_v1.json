@@ -1,0 +1,11 @@
+{
+    "name": "iris_classification",
+    "metrics": {
+        "fdr": 0.0,
+        "recall": 1.0
+    },
+    "version": 1,
+    "registration_date": "2026-06-27T15:15:40.978444",
+    "model": "iris_classification_model_v1.joblib",
+    "features": "iris_classification_features_v1.joblib"
+}
